@@ -476,7 +476,8 @@ public class IActivityManagerProxy extends ClassInvocationStub {
 
                 
                 if (proxyIntent != null && proxyIntent.getComponent() != null && 
-                    proxyIntent.getComponent().getPackageName().equals(BlackBoxCore.getHostPkg())){
+                    (proxyIntent.getComponent().getPackageName().equals(BlackBoxCore.getHostPkg())
+                    || proxyIntent.getComponent().getPackageName().equals(ProxyManifest.EXT32_PKG))){
                     int flagsIndex = getFlagsIndex(args);
                     if (flagsIndex >= 0) {
                         int flags = MethodParameterUtils.toInt(args[flagsIndex]);
@@ -624,7 +625,7 @@ public class IActivityManagerProxy extends ClassInvocationStub {
                 switch (type) {
                     case ActivityManagerCompat.INTENT_SENDER_ACTIVITY:
                         Intent shadow = new Intent();
-                        shadow.setComponent(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyPendingActivity(BActivityThread.getAppPid())));
+                        shadow.setComponent(new ComponentName(ProxyManifest.getStubPackage(BActivityThread.getAppPid()), ProxyManifest.getProxyPendingActivity(BActivityThread.getAppPid())));
                         ProxyPendingRecord.saveStub(shadow, intent, BActivityThread.getUserId());
                         intents[i] = shadow;
                         break;
