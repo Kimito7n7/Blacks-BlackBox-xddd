@@ -16,6 +16,13 @@ public class AbiUtils {
     private final Set<String> mLibs = new HashSet<>();
     private static final Map<File, AbiUtils> sAbiUtilsMap = new HashMap<>();
 
+    /** True when the APK ships native libs only for 32-bit ARM. */
+    public static boolean is32BitOnly(File apkFile) {
+        AbiUtils a = sAbiUtilsMap.get(apkFile);
+        if (a == null) { a = new AbiUtils(apkFile); sAbiUtilsMap.put(apkFile, a); }
+        return a.is32Bit() && !a.is64Bit();
+    }
+
     public static boolean isSupport(File apkFile) {
         AbiUtils abiUtils = sAbiUtilsMap.get(apkFile);
         if (abiUtils == null) {
