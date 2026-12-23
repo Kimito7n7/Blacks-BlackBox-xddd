@@ -9,8 +9,22 @@ import top.niunaijun.blackbox.utils.BzFileUtils;
 
 
 public class BEnvironment {
-    private static final File sVirtualRoot = new File(BlackBoxCore.getContext().getCacheDir().getParent(), "blackbox");
-    private static final File sExternalVirtualRoot = BlackBoxCore.getContext().getExternalFilesDir("blackbox");
+    // Plugin-32: in the ext32 package the virtual root must still be the
+    // MAIN host's data dir, so both modes share one container. Requires
+    // same sharedUserId + signature; falls back to own dir otherwise.
+    private static android.content.Context hostContext() {
+        android.content.Context ctx = BlackBoxCore.getContext();
+        try {
+            String host = BlackBoxCore.getHostPkg();
+            if (host != null && !host.equals(ctx.getPackageName())) {
+                return ctx.createPackageContext(host, 0);
+            }
+        } catch (Throwable ignored) { }
+        return ctx;
+    }
+
+    private static final File sVirtualRoot = new File(hostContext().getCacheDir().getParent(), "blackbox");
+    private static final File sExternalVirtualRoot = hostContext().getExternalFilesDir("blackbox");
 
     public static File JUNIT_JAR = new File(getCacheDir(), "junit.apk");
     public static File EMPTY_JAR = new File(getCacheDir(), "empty.apk");
