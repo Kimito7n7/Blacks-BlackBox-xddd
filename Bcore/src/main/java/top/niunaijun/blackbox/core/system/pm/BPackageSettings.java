@@ -22,6 +22,8 @@ public class BPackageSettings implements Parcelable {
     public int appId;
     public InstallOption installOption;
     public Map<Integer, BPackageUserState> userState = new HashMap<>();
+    /** Plugin-32: guest ships 32-bit-only native libs; run it in ext32. */
+    public boolean guest32Bit;
     static final BPackageUserState DEFAULT_USER_STATE = new BPackageUserState();
 
     public BPackageSettings() {
@@ -124,6 +126,7 @@ public class BPackageSettings implements Parcelable {
             dest.writeValue(entry.getKey());
             dest.writeParcelable(entry.getValue(), flags);
         }
+        dest.writeInt(this.guest32Bit ? 1 : 0);
     }
 
     protected BPackageSettings(Parcel in) {
@@ -137,6 +140,10 @@ public class BPackageSettings implements Parcelable {
             BPackageUserState value = in.readParcelable(BPackageUserState.class.getClassLoader());
             this.userState.put(key, value);
         }
+        // Appended in plugin-32; older package.conf files end here.
+        try {
+            if (in.dataAvail() > 0) this.guest32Bit = in.readInt() != 0;
+        } catch (Throwable ignored) { }
     }
 
     public static final Creator<BPackageSettings> CREATOR = new Creator<BPackageSettings>() {
