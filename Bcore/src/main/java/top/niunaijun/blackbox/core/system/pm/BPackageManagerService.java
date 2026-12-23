@@ -46,6 +46,7 @@ import top.niunaijun.blackbox.core.system.user.BUserManagerService;
 import top.niunaijun.blackbox.entity.pm.InstallOption;
 import top.niunaijun.blackbox.entity.pm.InstallResult;
 import top.niunaijun.blackbox.entity.pm.InstalledPackage;
+import top.niunaijun.blackbox.proxy.ProxyManifest;
 import top.niunaijun.blackbox.utils.AbiUtils;
 import top.niunaijun.blackbox.utils.BzFileUtils;
 import top.niunaijun.blackbox.utils.Slog;
@@ -645,6 +646,24 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
     }
 
     @Override
+    /** Plugin-32: ext32 host package present on the device. */
+    public static boolean isExt32Installed() {
+        try {
+            BlackBoxCore.getPackageManager().getPackageInfo(ProxyManifest.EXT32_PKG, 0);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** Plugin-32: guest must run in the 32-bit ext host. */
+    public boolean is32BitGuest(String packageName) {
+        synchronized (mPackages) {
+            BPackageSettings ps = mPackages.get(packageName);
+            return ps != null && ps.guest32Bit;
+        }
+    }
+
     public boolean isInstalled(String packageName, int userId) {
         if (!sUserManager.exists(userId)) return false;
         synchronized (mPackages) {
@@ -740,7 +759,8 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
                     return result.installError("APKS bundle: could not find base APK");
                 }
 
-                selectedSplits = selectSplitApks(extractedApks, apkFile, BlackBoxCore.is64Bit());
+                selectedSplits = selectSplitApks(extractedApks, apkFile,
+                        BlackBoxCore.is64Bit() && !AbiUtils.is32BitOnly(apkFile));
                 StringBuilder splitNames = new StringBuilder();
                 if (selectedSplits != null) {
                     for (File s : selectedSplits) {
@@ -776,7 +796,9 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
                 Slog.w(TAG, "Installing potentially BlackBox-related app: " + packageName + ". Proceed with caution.");
             }
 
-            boolean support = AbiUtils.isSupport(apkFile);
+            boolean guest32Bit = BlackBoxCore.is64Bit() && AbiUtils.is32BitOnly(apkFile);
+            boolean support = AbiUtils.isSupport(apkFile)
+                    || (guest32Bit && isExt32Installed());
             if (!support) {
                 String msg = packageArchiveInfo.applicationInfo.loadLabel(BlackBoxCore.getPackageManager()) + "[" + packageArchiveInfo.packageName + "]";
                 return result.installError(packageArchiveInfo.packageName,
@@ -796,7 +818,9 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
                     String guestAbi = BRApplicationInfoL.get(hostAi).primaryCpuAbi();
                     if (guestAbi != null) {
                         boolean guest64Bit = guestAbi.contains("64");
-                        if (guest64Bit != BlackBoxCore.is64Bit()) {
+                        if (!guest64Bit && BlackBoxCore.is64Bit() && isExt32Installed()) {
+                            guest32Bit = true;
+                        } else if (guest64Bit != BlackBoxCore.is64Bit()) {
                             String msg = packageArchiveInfo.applicationInfo
                                     .loadLabel(BlackBoxCore.getPackageManager())
                                     + "[" + packageName + "] is a "
@@ -846,6 +870,7 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
             }
             Slog.i(TAG, "install step: getPackageLPw " + aPackage.packageName);
             BPackageSettings bPackageSettings = mSettings.getPackageLPw(aPackage.packageName, aPackage, option);
+            bPackageSettings.guest32Bit = guest32Bit;
 
             BProcessManagerService.get().killPackageAsUser(aPackage.packageName, userId);
 
