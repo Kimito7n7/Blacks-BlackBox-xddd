@@ -66,7 +66,7 @@ public class BJobManagerService extends IBJobManagerService.Stub implements ISys
         jobRecord.mServiceInfo = serviceInfo;
 
         mJobRecords.put(formatKey(processRecord.processName, info.getId()), jobRecord);
-        BRJobInfo.get(info)._set_service(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyJobService(processRecord.bpid)));
+        BRJobInfo.get(info)._set_service(new ComponentName(ProxyManifest.getStubPackage(processRecord.bpid), ProxyManifest.getProxyJobService(processRecord.bpid)));
         return info;
     }
 
