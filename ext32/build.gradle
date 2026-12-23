@@ -1,0 +1,39 @@
+// Plugin-32 host: same Bcore engine compiled armeabi-v7a only.
+// Guest processes for 32-bit apps run here; the server (:black) and all
+// container data stay in the main 64-bit package. Same sharedUserId and
+// signing key as :app are REQUIRED (shared UID -> shared data access,
+// non-exported SystemCallProvider, killProcess across packages).
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'com.onebitmonochrome.blacksbbox.ext32'
+    compileSdk rootProject.ext.compileSdkVersion
+    ndkVersion = "29.0.13846066"
+    defaultConfig {
+        applicationId "com.onebitmonochrome.blacksbbox.ext32"
+        minSdk rootProject.ext.minSdk
+        targetSdk rootProject.ext.targetSdkVersion
+        versionCode rootProject.ext.versionCode
+        versionName rootProject.ext.versionName
+        ndk { abiFilters 'armeabi-v7a' }
+    }
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+    packagingOptions {
+        jniLibs { useLegacyPackaging true }
+    }
+}
+
+dependencies {
+    implementation project(':Bcore')
+}
