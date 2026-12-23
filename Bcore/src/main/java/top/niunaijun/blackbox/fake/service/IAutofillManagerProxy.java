@@ -46,7 +46,7 @@ public class IAutofillManagerProxy extends BinderInvocationStub {
                     if (args[i] == null)
                         continue;
                     if (args[i] instanceof ComponentName) {
-                        args[i] = new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyActivity(BlackBoxCore.getAppPid()));
+                        args[i] = new ComponentName(ProxyManifest.getStubPackage(BlackBoxCore.getAppPid()), ProxyManifest.getProxyActivity(BlackBoxCore.getAppPid()));
                     }
                 }
             }
