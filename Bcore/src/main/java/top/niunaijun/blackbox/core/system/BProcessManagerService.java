@@ -68,7 +68,7 @@ public class BProcessManagerService implements ISystemService {
                         return app;
                     }
                 }
-                bpid = getUsingBPidL();
+                bpid = getUsingBPidL(BPackageManagerService.get().is32BitGuest(packageName));
                 Slog.d(TAG, "init bUid = " + buid + ", bPid = " + bpid);
             }
             if (bpid == -1) {
@@ -99,19 +99,16 @@ public class BProcessManagerService implements ISystemService {
         return app;
     }
 
-    private int getUsingBPidL() {
+    private int getUsingBPidL(boolean ext32) {
         ActivityManager manager = (ActivityManager) BlackBoxCore.getContext().getSystemService(Context.ACTIVITY_SERVICE);
         List<ActivityManager.RunningAppProcessInfo> runningAppProcesses = manager.getRunningAppProcesses();
         Set<Integer> usingPs = new HashSet<>();
         for (ActivityManager.RunningAppProcessInfo runningAppProcess : runningAppProcesses) {
-            int i = parseBPid(runningAppProcess.processName);
-            usingPs.add(i);
+            usingPs.add(parseBPid(runningAppProcess.processName));
         }
-        for (int i = 0; i < ProxyManifest.FREE_COUNT; i++) {
-            if (usingPs.contains(i)) {
-                continue;
-            }
-            return i;
+        int base = ext32 ? ProxyManifest.EXT32_BPId_BASE : 0;
+        for (int i = base; i < base + ProxyManifest.FREE_COUNT; i++) {
+            if (!usingPs.contains(i)) return i;
         }
         return -1;
     }
@@ -130,19 +127,18 @@ public class BProcessManagerService implements ISystemService {
     }
 
     private int parseBPid(String stubProcessName) {
-        String prefix;
-        if (stubProcessName == null) {
-            return -1;
-        } else {
-            prefix = BlackBoxCore.getHostPkg() + ":p";
-        }
-        if (stubProcessName.startsWith(prefix)) {
-            try {
-                return Integer.parseInt(stubProcessName.substring(prefix.length()));
-            } catch (NumberFormatException e) {
-                
+        if (stubProcessName == null) return -1;
+        String hostPrefix = BlackBoxCore.getHostPkg() + ":p";
+        String extPrefix = ProxyManifest.EXT32_PKG + ":p";
+        try {
+            if (stubProcessName.startsWith(extPrefix)) {
+                return ProxyManifest.EXT32_BPId_BASE
+                        + Integer.parseInt(stubProcessName.substring(extPrefix.length()));
             }
-        }
+            if (stubProcessName.startsWith(hostPrefix)) {
+                return Integer.parseInt(stubProcessName.substring(hostPrefix.length()));
+            }
+        } catch (NumberFormatException ignored) { }
         return -1;
     }
 
