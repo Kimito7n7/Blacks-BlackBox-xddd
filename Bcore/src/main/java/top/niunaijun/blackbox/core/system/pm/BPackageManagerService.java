@@ -645,7 +645,6 @@ public class BPackageManagerService extends IBPackageManagerService.Stub impleme
         }
     }
 
-    @Override
     /** Plugin-32: ext32 host package present on the device. */
     public static boolean isExt32Installed() {
         try {
