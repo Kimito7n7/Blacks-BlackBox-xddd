@@ -19,6 +19,14 @@ import java.util.zip.ZipFile;
 public class NativeUtils {
     public static final String TAG = "VirtualM";
 
+    public static void copyNativeLib(File apk, File nativeLibDir, String abi) throws Exception {
+        if (!nativeLibDir.exists()) nativeLibDir.mkdirs();
+        try (ZipFile zipfile = new ZipFile(apk.getAbsolutePath())) {
+            if (findAndCopyNativeLib(zipfile, abi, nativeLibDir)) return;
+            findAndCopyNativeLib(zipfile, "armeabi", nativeLibDir);
+        }
+    }
+
     public static void copyNativeLib(File apk, File nativeLibDir) throws Exception {
         long startTime = System.currentTimeMillis();
         if (!nativeLibDir.exists()) {
