@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:sharedUserId="com.onebitmonochrome.blacksbbox.shared">
+
+    <application
+        android:name=".ExtApp"
+        android:label="LainBox 32"
+        android:usesCleartextTraffic="true"
+        tools:replace="android:label">
+        <!-- No second server: SystemCallProvider/DaemonService belong to
+             the main package only. Bcore declares them; remove here. -->
+        <provider
+            android:name="top.niunaijun.blackbox.core.system.SystemCallProvider"
+            tools:node="remove" />
+        <service
+            android:name="top.niunaijun.blackbox.core.system.DaemonService"
+            tools:node="remove" />
+        <service
+            android:name="top.niunaijun.blackbox.core.system.DaemonService$DaemonInnerService"
+            tools:node="remove" />
+    </application>
+</manifest>
