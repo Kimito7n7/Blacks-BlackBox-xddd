@@ -1,0 +1,25 @@
+name: Build LainBox + ext32
+on:
+  push:
+    branches: [plugin-32]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install NDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.13846066" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+      - name: Build
+        run: ./gradlew :app:assembleDebug :ext32:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lainbox-plugin32-apks
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            ext32/build/outputs/apk/debug/*.apk
