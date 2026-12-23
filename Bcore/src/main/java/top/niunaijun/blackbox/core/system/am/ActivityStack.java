@@ -349,15 +349,15 @@ public class ActivityStack {
             boolean windowIsTranslucent = typedArray.getBoolean(BRRstyleable.get().Window_windowIsTranslucent(), false);
             boolean forceOpaqueProxy = shouldForceOpaqueProxy(activityInfo);
             if (windowIsTranslucent && !forceOpaqueProxy) {
-                shadow.setComponent(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.TransparentProxyActivity(vpid)));
+                shadow.setComponent(new ComponentName(ProxyManifest.getStubPackage(vpid), ProxyManifest.TransparentProxyActivity(vpid)));
             } else {
-                shadow.setComponent(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyActivity(vpid)));
+                shadow.setComponent(new ComponentName(ProxyManifest.getStubPackage(vpid), ProxyManifest.getProxyActivity(vpid)));
             }
             Slog.d(TAG, activityInfo + ", windowIsTranslucent: " + windowIsTranslucent
                     + ", forceOpaqueProxy: " + forceOpaqueProxy);
         } catch (Throwable e) {
             e.printStackTrace();
-            shadow.setComponent(new ComponentName(BlackBoxCore.getHostPkg(), ProxyManifest.getProxyActivity(vpid)));
+            shadow.setComponent(new ComponentName(ProxyManifest.getStubPackage(vpid), ProxyManifest.getProxyActivity(vpid)));
         } finally {
             if (typedArray != null) {
                 typedArray.recycle();
