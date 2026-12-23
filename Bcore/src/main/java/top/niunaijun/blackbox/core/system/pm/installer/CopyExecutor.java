@@ -20,14 +20,14 @@ public class CopyExecutor implements Executor {
     public int exec(BPackageSettings ps, InstallOption option, int userId) {
         try {
             if (!option.isFlag(InstallOption.FLAG_SYSTEM)) {
-                NativeUtils.copyNativeLib(new File(ps.pkg.baseCodePath), BEnvironment.getAppLibDir(ps.pkg.packageName));
+                NativeUtils.copyNativeLib(new File(ps.pkg.baseCodePath), BEnvironment.getAppLibDir(ps.pkg.packageName), ps.guest32Bit ? "armeabi-v7a" : android.os.Build.CPU_ABI);
                 if (ps.pkg.applicationInfo != null && ps.pkg.applicationInfo.splitSourceDirs != null) {
                     for (String split : ps.pkg.applicationInfo.splitSourceDirs) {
                         if (split == null || split.length() == 0) {
                             continue;
                         }
                         try {
-                            NativeUtils.copyNativeLib(new File(split), BEnvironment.getAppLibDir(ps.pkg.packageName));
+                            NativeUtils.copyNativeLib(new File(split), BEnvironment.getAppLibDir(ps.pkg.packageName), ps.guest32Bit ? "armeabi-v7a" : android.os.Build.CPU_ABI);
                         } catch (Throwable ignored) {
                         }
                     }
