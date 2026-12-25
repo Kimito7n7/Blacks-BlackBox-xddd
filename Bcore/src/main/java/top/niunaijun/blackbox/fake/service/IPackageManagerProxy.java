@@ -30,6 +30,7 @@ import top.niunaijun.blackbox.core.env.AppSystemEnv;
 import top.niunaijun.blackbox.core.env.SamsungHealthCompat;
 import top.niunaijun.blackbox.core.shizuku.VirtualShizuku;
 import top.niunaijun.blackbox.fake.FakeCore;
+import top.niunaijun.blackbox.proxy.ProxyManifest;
 import top.niunaijun.blackbox.fake.hook.BinderInvocationStub;
 import top.niunaijun.blackbox.fake.hook.MethodHook;
 import top.niunaijun.blackbox.fake.hook.ProxyMethod;
@@ -341,8 +342,17 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             if (shouldHideHostSamsungAccountForSamsungHealth(packageName)) {
                 return null;
             }
-            
-            
+
+            // Host and ext32 plugin packages are real installed packages,
+            // not guests: answer from the real PackageManager. Returning
+            // null for ext32 made the system crash reading metaData of
+            // its own ApplicationInfo after onCreate in stub processes.
+            if (packageName != null && (packageName.equals(BlackBoxCore.getHostPkg())
+                    || packageName.equals(ProxyManifest.EXT32_PKG))) {
+                MethodParameterUtils.replaceUserIdIfNeeded(args, args.length - 1);
+                return method.invoke(who, args);
+            }
+
             if (VirtualShizuku.MANAGER_PACKAGE.equals(packageName)
                     && VirtualShizuku.isEnabledForCurrentGuest()) {
                 return VirtualShizuku.fakeManagerPackageInfo();
@@ -568,7 +578,11 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return null;
             }
 
-
+            if (packageName != null && (packageName.equals(BlackBoxCore.getHostPkg())
+                    || packageName.equals(ProxyManifest.EXT32_PKG))) {
+                MethodParameterUtils.replaceUserIdIfNeeded(args, args.length - 1);
+                return method.invoke(who, args);
+            }
 
             if (VirtualShizuku.MANAGER_PACKAGE.equals(packageName)
                     && VirtualShizuku.isEnabledForCurrentGuest()) {
