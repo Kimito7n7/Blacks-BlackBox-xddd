@@ -73,7 +73,19 @@ public class ExtApp extends Application {
             ApplicationInfo loadedInfo = loadedApk != null
                     ? BRLoadedApk.get(loadedApk).mApplicationInfo() : null;
             Log.i("ExtApp", "repairBoundApplication: boundInfo=" + boundInfo
-                    + " loadedInfo=" + loadedInfo + " real=" + real);
+                    + " loadedInfo=" + loadedInfo + " real=" + real
+                    + " instrumentationName="
+                    + BRActivityThreadAppBindData.get(bound).instrumentationName()
+                    + " processName="
+                    + BRActivityThreadAppBindData.get(bound).processName());
+            // If something pointed instrumentation at another package,
+            // the system may resolve it to null and crash reading its
+            // metaData after onCreate. ext32 needs no instrumentation.
+            android.content.ComponentName instr =
+                    BRActivityThreadAppBindData.get(bound).instrumentationName();
+            if (instr != null && !getPackageName().equals(instr.getPackageName())) {
+                BRActivityThreadAppBindData.get(bound)._set_instrumentationName(null);
+            }
             if (boundInfo == null && real != null) {
                 BRActivityThreadAppBindData.get(bound)._set_appInfo(real);
             }
