@@ -41,6 +41,10 @@
     <string name="app_virtual_root_enable">Enable Virtual Root</string>
     <string name="app_freeform">Abrir en ventana libre</string>
     <string name="main_freeform">Interfaz en ventana libre</string>
+    <string name="main_microg">microG</string>
+    <string name="microg_info_title">Soporte microG</string>
+    <string name="microg_info_installed">microG esta instalado en este usuario. LainBox le presta la firma de Google para que las apps lo acepten.</string>
+    <string name="microg_info_missing">Para usar microG, instala sus APK dentro de LainBox como apps invitadas: microG Services Core, microG Companion y, si lo necesitas, microG Services Framework. LainBox les presta la firma de Google automaticamente.</string>
     <string name="app_virtual_root_disable">Disable Virtual Root</string>
     <string name="module_import">Import module APK</string>
     <string name="module_importing">Validating and installing module…</string>

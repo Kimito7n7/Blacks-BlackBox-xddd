@@ -4,6 +4,11 @@
 
 
     <item
+            android:id="@+id/main_microg"
+            android:title="@string/main_microg"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_freeform"
             android:title="@string/main_freeform"
             app:showAsAction="never" />

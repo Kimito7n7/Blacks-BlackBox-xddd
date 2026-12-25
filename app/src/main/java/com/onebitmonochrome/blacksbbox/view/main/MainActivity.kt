@@ -597,6 +597,17 @@ class MainActivity : LoadingActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         try {
             when (item.itemId) {
+                R.id.main_microg -> {
+                    val installed = BlackBoxCore.get().isMicroGInstalled(currentUser)
+                    androidx.appcompat.app.AlertDialog.Builder(this)
+                        .setTitle(R.string.microg_info_title)
+                        .setMessage(
+                            if (installed) R.string.microg_info_installed
+                            else R.string.microg_info_missing
+                        )
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show()
+                }
                 R.id.main_freeform -> {
                     com.onebitmonochrome.blacksbbox.freeform.FreeformWindow.startFreeform(
                         this, Intent(this, MainActivity::class.java)

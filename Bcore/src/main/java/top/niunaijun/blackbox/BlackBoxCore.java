@@ -1281,6 +1281,10 @@ public class BlackBoxCore extends ClientConfiguration {
         return GmsCore.isSupportGms();
     }
 
+    public boolean isMicroGInstalled(int userId) {
+        return GmsCore.isMicroGInstalled(userId);
+    }
+
     public boolean isInstallGms(int userId) {
         return GmsCore.isInstalledGoogleService(userId);
     }

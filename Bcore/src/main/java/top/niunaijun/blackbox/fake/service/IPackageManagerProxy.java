@@ -358,6 +358,24 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return VirtualShizuku.fakeManagerPackageInfo();
             }
 
+            // microG: if a guest copy of GMS/GSF/Companion is installed,
+            // answer with it and spoof Google's signing certificate
+            // (taken from the host's real GMS) so apps that verify the
+            // GMS signature accept microG.
+            if (top.niunaijun.blackbox.core.GmsCore.isMicroGPackage(packageName)) {
+                PackageInfo guest = BlackBoxCore.getBPackageManager()
+                        .getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
+                if (guest != null) {
+                    if (shouldAttachSigningInfo(flags)) {
+                        PackageInfo real = tryGetRealHostPackageInfo(who, method, args);
+                        if (real != null) {
+                            attachSigningInfo(guest, real);
+                        }
+                    }
+                    return guest;
+                }
+            }
+
             if ("com.android.vending".equals(packageName)) {
                 PackageInfo fake = createFakeGooglePlayServicesPackageInfo();
                 // Privacy-first (OG): by default keep Play Store fully fake.

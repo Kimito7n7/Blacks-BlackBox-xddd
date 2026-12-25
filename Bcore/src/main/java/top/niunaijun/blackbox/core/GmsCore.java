@@ -186,4 +186,50 @@ public class GmsCore {
     public static boolean isInstalledGoogleService(int userId) {
         return BlackBoxCore.get().isInstalled(GMS_PKG, userId);
     }
+
+    // ---- microG support ----
+    // microG Services Core / Companion / GSF use the same package
+    // names as Google's (com.google.android.gms, com.android.vending,
+    // com.google.android.gsf), so they install as ordinary guests.
+    // What they need from the container is signature spoofing: apps
+    // verify that GMS is signed by Google. IPackageManagerProxy
+    // answers signing queries for these packages with the real host
+    // GMS signature when a guest copy is installed.
+
+    public static boolean isMicroGPackage(String packageName) {
+        return GMS_PKG.equals(packageName)
+                || GSF_PKG.equals(packageName)
+                || VENDING_PKG.equals(packageName);
+    }
+
+    /** True when a GMS guest is installed whose signing certificate
+     *  differs from the host's real Google Play services (i.e. it is
+     *  microG, not a clone of the phone's GMS). */
+    public static boolean isMicroGInstalled(int userId) {
+        try {
+            if (!BlackBoxCore.get().isInstalled(GMS_PKG, userId)) {
+                return false;
+            }
+            PackageInfo guest = BlackBoxCore.getBPackageManager()
+                    .getPackageInfo(GMS_PKG,
+                            PackageManager.GET_SIGNING_CERTIFICATES, userId);
+            PackageInfo host = BlackBoxCore.getPackageManager()
+                    .getPackageInfo(GMS_PKG,
+                            PackageManager.GET_SIGNING_CERTIFICATES);
+            if (guest == null || guest.signingInfo == null
+                    || host == null || host.signingInfo == null) {
+                return false;
+            }
+            android.content.pm.Signature[] g =
+                    guest.signingInfo.getApkContentsSigners();
+            android.content.pm.Signature[] h =
+                    host.signingInfo.getApkContentsSigners();
+            if (g == null || h == null || g.length == 0 || h.length == 0) {
+                return false;
+            }
+            return !g[0].equals(h[0]);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
 }
