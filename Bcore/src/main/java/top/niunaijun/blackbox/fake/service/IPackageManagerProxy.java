@@ -370,6 +370,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                         PackageInfo real = tryGetRealHostPackageInfo(who, method, args);
                         if (real != null) {
                             attachSigningInfo(guest, real);
+                        } else {
+                            // De-Googled phone: no real GMS to borrow
+                            // from, use Google's public certificate.
+                            attachGoogleSignature(guest);
                         }
                     }
                     return guest;
@@ -466,6 +470,23 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             }
         }
         
+        private void attachGoogleSignature(PackageInfo target) {
+            try {
+                android.content.pm.Signature sig = new android.content.pm.Signature(
+                        top.niunaijun.blackbox.core.GmsCore.GOOGLE_SIGNATURE_HEX);
+                target.signatures = new android.content.pm.Signature[]{sig};
+                try {
+                    java.lang.reflect.Constructor<?> c = android.content.pm.SigningInfo.class
+                            .getDeclaredConstructor(android.content.pm.Signature[].class);
+                    c.setAccessible(true);
+                    target.signingInfo = (android.content.pm.SigningInfo) c.newInstance(
+                            (Object) new android.content.pm.Signature[]{sig});
+                } catch (Throwable ignored) {
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
         private PackageInfo createFakeGooglePlayServicesPackageInfo() {
             PackageInfo packageInfo = new PackageInfo();
             packageInfo.packageName = "com.android.vending";
