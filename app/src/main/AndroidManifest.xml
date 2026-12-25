@@ -134,6 +134,7 @@
         <activity
             android:name=".view.main.MainActivity"
             android:exported="true"
+            android:resizeableActivity="true"
             android:hardwareAccelerated="false">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

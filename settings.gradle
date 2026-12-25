@@ -39,3 +39,4 @@ include(":black-reflection")
 include(":compiler")
 include ':Bcore'
 include ':ext32'
+include ':freeform'

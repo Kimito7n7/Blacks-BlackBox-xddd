@@ -597,6 +597,11 @@ class MainActivity : LoadingActivity() {
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         try {
             when (item.itemId) {
+                R.id.main_freeform -> {
+                    com.onebitmonochrome.blacksbbox.freeform.FreeformWindow.startFreeform(
+                        this, Intent(this, MainActivity::class.java)
+                    )
+                }
                 R.id.main_setting -> {
                     SettingActivity.start(this)
                 }

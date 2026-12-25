@@ -91,6 +91,7 @@ dependencies {
     androidTestImplementation 'androidx.test:runner:1.6.2'
   implementation libs.material
     implementation(project(":black-reflection"))
+    implementation project(':freeform')
     annotationProcessor(project(":compiler"))
     implementation libs.appcompat
 

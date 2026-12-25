@@ -1,0 +1,19 @@
+// Freeform-window module: launch LainBox UI and guest apps in Android
+// freeform (floating, resizable) windows. Used by :app (menu entries)
+// and :Bcore (applies the window options when starting the stub
+// activity for a guest). No UI of its own.
+plugins {
+    alias(libs.plugins.android.library)
+}
+
+android {
+    namespace 'com.onebitmonochrome.blacksbbox.freeform'
+    compileSdk rootProject.ext.compileSdkVersion
+    defaultConfig {
+        minSdk rootProject.ext.minSdk
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}

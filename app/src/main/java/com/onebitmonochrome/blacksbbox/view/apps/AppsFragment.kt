@@ -491,6 +491,11 @@ class AppsFragment : Fragment() {
                         unInstallApk(data)
                     }
                 }
+                R.id.app_freeform -> {
+                    Thread {
+                        BlackBoxCore.get().launchApkFreeform(data.packageName, userID)
+                    }.start()
+                }
                 R.id.app_clear -> clearApk(data)
                 R.id.app_stop -> stopApk(data)
                 R.id.app_shortcut -> ShortcutUtil.createShortcut(requireContext(), userID, data)

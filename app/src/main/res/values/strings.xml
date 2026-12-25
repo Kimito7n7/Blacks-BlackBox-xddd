@@ -39,6 +39,8 @@
         <item>Recent</item>
     </string-array>
     <string name="app_virtual_root_enable">Enable Virtual Root</string>
+    <string name="app_freeform">Abrir en ventana libre</string>
+    <string name="main_freeform">Interfaz en ventana libre</string>
     <string name="app_virtual_root_disable">Disable Virtual Root</string>
     <string name="module_import">Import module APK</string>
     <string name="module_importing">Validating and installing module…</string>

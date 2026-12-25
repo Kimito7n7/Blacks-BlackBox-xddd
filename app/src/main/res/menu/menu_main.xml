@@ -4,6 +4,11 @@
 
 
     <item
+            android:id="@+id/main_freeform"
+            android:title="@string/main_freeform"
+            app:showAsAction="never" />
+
+    <item
             android:id="@+id/main_setting"
             android:title="@string/setting"
             app:showAsAction="never" />

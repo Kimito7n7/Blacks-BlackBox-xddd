@@ -1129,6 +1129,20 @@ public class BlackBoxCore extends ClientConfiguration {
         startActivity(launchIntentForPackage, userId);
         return true;
     }
+
+    /** Launch a guest app in a freeform (floating) window. The mark
+     *  rides the launch intent to the server process, where
+     *  ActivityStack applies the window options to the stub activity
+     *  and removes the mark before the guest sees the intent. */
+    public boolean launchApkFreeform(String packageName, int userId) {
+        Intent launchIntentForPackage = getBPackageManager().getLaunchIntentForPackage(packageName, userId);
+        if (launchIntentForPackage == null) {
+            return false;
+        }
+        com.onebitmonochrome.blacksbbox.freeform.FreeformWindow.mark(launchIntentForPackage);
+        startActivity(launchIntentForPackage, userId);
+        return true;
+    }
     public boolean isInstalled(String packageName, int userId) {
         return getBPackageManager().isInstalled(packageName, userId);
     }

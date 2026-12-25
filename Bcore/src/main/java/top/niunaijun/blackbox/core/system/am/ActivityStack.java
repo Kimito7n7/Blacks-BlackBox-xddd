@@ -287,6 +287,15 @@ public class ActivityStack {
         shadow.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         shadow.addFlags(launchMode);
 
+        if (com.onebitmonochrome.blacksbbox.freeform.FreeformWindow.isMarked(intent)) {
+            com.onebitmonochrome.blacksbbox.freeform.FreeformWindow.unmark(intent);
+            android.os.Bundle options = com.onebitmonochrome.blacksbbox.freeform
+                    .FreeformWindow.optionsBundle(BlackBoxCore.getContext());
+            if (options != null) {
+                BlackBoxCore.getContext().startActivity(shadow, options);
+                return 0;
+            }
+        }
         BlackBoxCore.getContext().startActivity(shadow);
         return 0;
     }
