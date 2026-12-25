@@ -367,14 +367,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                         .getPackageInfo(packageName, flags, BlackBoxCore.getUserId());
                 if (guest != null) {
                     if (shouldAttachSigningInfo(flags)) {
-                        PackageInfo real = tryGetRealHostPackageInfo(who, method, args);
-                        if (real != null) {
-                            attachSigningInfo(guest, real);
-                        } else {
-                            // De-Googled phone: no real GMS to borrow
-                            // from, use Google's public certificate.
-                            attachGoogleSignature(guest);
-                        }
+                        // Always Google's embedded public certificate,
+                        // never the host's real GMS signature: this
+                        // must keep working on a de-Googled phone.
+                        attachGoogleSignature(guest);
                     }
                     return guest;
                 }

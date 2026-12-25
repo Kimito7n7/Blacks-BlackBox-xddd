@@ -208,8 +208,9 @@ public class GmsCore {
     }
 
     /** True when a GMS guest is installed whose signing certificate
-     *  differs from the host's real Google Play services (i.e. it is
-     *  microG, not a clone of the phone's GMS). */
+     *  is not Google's (i.e. it is microG, not a clone of real GMS).
+     *  Compares against the embedded certificate so it also works
+     *  on a de-Googled phone. */
     public static boolean isMicroGInstalled(int userId) {
         try {
             if (!BlackBoxCore.get().isInstalled(GMS_PKG, userId)) {
@@ -218,21 +219,15 @@ public class GmsCore {
             PackageInfo guest = BlackBoxCore.getBPackageManager()
                     .getPackageInfo(GMS_PKG,
                             PackageManager.GET_SIGNING_CERTIFICATES, userId);
-            PackageInfo host = BlackBoxCore.getPackageManager()
-                    .getPackageInfo(GMS_PKG,
-                            PackageManager.GET_SIGNING_CERTIFICATES);
-            if (guest == null || guest.signingInfo == null
-                    || host == null || host.signingInfo == null) {
+            if (guest == null || guest.signingInfo == null) {
                 return false;
             }
             android.content.pm.Signature[] g =
                     guest.signingInfo.getApkContentsSigners();
-            android.content.pm.Signature[] h =
-                    host.signingInfo.getApkContentsSigners();
-            if (g == null || h == null || g.length == 0 || h.length == 0) {
+            if (g == null || g.length == 0) {
                 return false;
             }
-            return !g[0].equals(h[0]);
+            return !g[0].equals(new android.content.pm.Signature(GOOGLE_SIGNATURE_HEX));
         } catch (Throwable ignored) {
             return false;
         }
