@@ -147,10 +147,18 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                 } catch (Throwable ignored) {
                 }
             }
+            // Drop any theme object created from the stub/host
+            // resources first; setTheme alone reuses it and AppCompat
+            // still sees the stub theme attributes.
+            setFieldIfPresent(activity, "mTheme", null);
+            setFieldIfPresent(activity, "mThemeResourceId", 0);
             try {
                 activity.setTheme(themeId);
             } catch (Throwable ignored) {
+            }
+            try {
                 activity.getTheme().applyStyle(themeId, true);
+            } catch (Throwable ignored) {
             }
             Log.d(TAG, "theme applied pkg=" + activity.getPackageName()
                     + " themeId=" + themeId);
