@@ -134,13 +134,39 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
             themeId = info.applicationInfo.theme;
         }
         if (themeId != 0) {
+            // AppCompat activities verify their theme attributes in
+            // onCreate; the guest theme id only resolves against the
+            // guest's own resources, so force those first (microG
+            // settings crashed with the stub theme otherwise).
+            if (isAppCompatActivity(activity)) {
+                try {
+                    Context packageContext = activity.createPackageContext(
+                            activity.getPackageName(),
+                            Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
+                    forceResourcesOnContextChain(activity, packageContext.getResources());
+                } catch (Throwable ignored) {
+                }
+            }
             try {
                 activity.setTheme(themeId);
             } catch (Throwable ignored) {
                 activity.getTheme().applyStyle(themeId, true);
             }
+            Log.d(TAG, "theme applied pkg=" + activity.getPackageName()
+                    + " themeId=" + themeId);
         }
         ActivityManagerCompat.setActivityOrientation(activity, info.screenOrientation);
+    }
+
+    private boolean isAppCompatActivity(Activity activity) {
+        Class<?> clazz = activity.getClass();
+        while (clazz != null) {
+            if ("androidx.appcompat.app.AppCompatActivity".equals(clazz.getName())) {
+                return true;
+            }
+            clazz = clazz.getSuperclass();
+        }
+        return false;
     }
 
     private void forceActivityContextPackage(Activity activity) {
