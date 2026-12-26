@@ -78,7 +78,15 @@ class MicroGManagerActivity : LoadingActivity() {
     }
 
     private fun refresh() {
-        val items = BlackBoxCore.get().users.map { user ->
+        // Same as GmsViewModel: user/package queries are IPC to the
+        // :black server and must not run on the UI thread.
+        thread {
+            val users = BlackBoxCore.get().users
+            val items = if (users.isEmpty()) {
+                listOf(GmsBean(0, "User 0",
+                    BlackBoxCore.get().isMicroGInstalled(0),
+                    BlackBoxCore.get().hasMicroGTraces(0)))
+            } else users.map { user ->
             val name = AppManager.mRemarkSharedPreferences
                 .getString("Remark${user.id}", "User ${user.id}") ?: ""
             GmsBean(
@@ -86,8 +94,9 @@ class MicroGManagerActivity : LoadingActivity() {
                 BlackBoxCore.get().isMicroGInstalled(user.id),
                 BlackBoxCore.get().hasMicroGTraces(user.id)
             )
+            }
+            runOnUiThread { mAdapter.setItems(items) }
         }
-        mAdapter.setItems(items)
     }
 
     private fun installMicroG(userID: Int, checkbox: Switch) {
