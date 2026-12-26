@@ -11,6 +11,11 @@
                 android:title="@string/gms_manager"
                 android:summary="@string/jump_gms"/>
 
+        <Preference
+                android:key="microg_manager"
+                android:title="@string/microg_manager"
+                android:summary="@string/jump_microg"/>
+
 
 
         <SwitchPreferenceCompat

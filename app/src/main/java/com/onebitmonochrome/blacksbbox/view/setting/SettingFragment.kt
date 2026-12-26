@@ -21,6 +21,7 @@ import com.onebitmonochrome.blacksbbox.app.AppManager
 import com.onebitmonochrome.blacksbbox.util.Motion
 import com.onebitmonochrome.blacksbbox.util.toast
 import com.onebitmonochrome.blacksbbox.view.gms.GmsManagerActivity
+import com.onebitmonochrome.blacksbbox.view.gms.MicroGManagerActivity
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.charset.StandardCharsets
@@ -239,6 +240,12 @@ class SettingFragment : PreferenceFragmentCompat() {
     }
 
     private fun initGms() {
+        val microGManagerPreference: Preference = (findPreference("microg_manager")!!)
+        microGManagerPreference.setOnPreferenceClickListener {
+            MicroGManagerActivity.start(requireContext())
+            true
+        }
+
         val gmsManagerPreference: Preference = (findPreference("gms_manager")!!)
 
         if (BlackBoxCore.get().isSupportGms) {

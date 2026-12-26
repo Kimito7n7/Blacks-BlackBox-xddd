@@ -1285,6 +1285,15 @@ public class BlackBoxCore extends ClientConfiguration {
         return GmsCore.isMicroGInstalled(userId);
     }
 
+    public boolean hasMicroGTraces(int userId) {
+        return GmsCore.hasMicroGTraces(userId);
+    }
+
+    public boolean uninstallMicroG(int userId) {
+        GmsCore.uninstallMicroG(userId);
+        return !GmsCore.hasMicroGTraces(userId);
+    }
+
     public boolean isInstallGms(int userId) {
         return GmsCore.isInstalledGoogleService(userId);
     }

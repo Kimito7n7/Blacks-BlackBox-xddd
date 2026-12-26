@@ -232,4 +232,21 @@ public class GmsCore {
             return false;
         }
     }
+
+    public static final String[] MICROG_PACKAGES = {GMS_PKG, VENDING_PKG, GSF_PKG};
+
+    public static boolean hasMicroGTraces(int userId) {
+        for (String pkg : MICROG_PACKAGES) {
+            if (BlackBoxCore.get().isInstalled(pkg, userId)) return true;
+        }
+        return false;
+    }
+
+    public static void uninstallMicroG(int userId) {
+        for (String pkg : MICROG_PACKAGES) {
+            if (BlackBoxCore.get().isInstalled(pkg, userId)) {
+                BlackBoxCore.get().uninstallPackageAsUser(pkg, userId);
+            }
+        }
+    }
 }

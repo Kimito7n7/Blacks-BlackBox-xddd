@@ -217,6 +217,15 @@
     <string name="host_signing_fallback_dialog_title">Fallback for Some Apps</string>
     <string name="host_signing_fallback_dialog_message">Enabling this may attach real host signing/certificate data for certain package checks to improve compatibility on newer Android versions. This can reduce sandbox privacy by exposing host signature information to apps requesting it. Enable only if an app fails to start or shows Google/Meta certificate errors.</string>
     <string name="enable">Enable</string>
+    <string name="microg_manager">microG Manager</string>
+    <string name="jump_microg">Go to microG Manager</string>
+    <string name="microg_enable">Enable microG</string>
+    <string name="microg_enable_hint">Pick the microG APKs to install in this profile: Services Core (required), Companion (fake Play Store) and Services Framework (only if an app asks). LainBox lends them the Google signature automatically, no real Google services needed.</string>
+    <string name="microg_disable">Disable microG</string>
+    <string name="microg_disable_hint">Remove microG from this profile? Its data will be cleared.</string>
+    <string name="microg_wipe">Wipe microG</string>
+    <string name="microg_wipe_hint">Remove every microG component left in this profile?</string>
+    <string name="microg_install_result">microG: %1$d installed, %2$d failed</string>
     <string name="gms_manager">GMS Manager</string>
     <string name="jump_gms">Go to Gms Manager</string>
     <string name="enable_gms">Enable Service</string>
