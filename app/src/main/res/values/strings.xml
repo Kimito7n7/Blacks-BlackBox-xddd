@@ -220,11 +220,12 @@
     <string name="microg_manager">microG Manager</string>
     <string name="jump_microg">Go to microG Manager</string>
     <string name="microg_enable">Enable microG</string>
-    <string name="microg_enable_hint">Pick the microG APKs to install in this profile: Services Core (required), Companion (fake Play Store) and Services Framework (only if an app asks). LainBox lends them the Google signature automatically, no real Google services needed.</string>
+    <string name="microg_enable_hint">Downloads the official microG components (Services Core, Companion and Services Framework, about 113 MB) from microg.org and installs them in this profile. LainBox lends them the Google signature automatically, no real Google services needed.</string>
     <string name="microg_disable">Disable microG</string>
     <string name="microg_disable_hint">Remove microG from this profile? Its data will be cleared.</string>
     <string name="microg_wipe">Wipe microG</string>
     <string name="microg_wipe_hint">Remove every microG component left in this profile?</string>
+    <string name="microg_pick_apks">Pick APKs instead</string>
     <string name="microg_install_result">microG: %1$d installed, %2$d failed</string>
     <string name="gms_manager">GMS Manager</string>
     <string name="jump_gms">Go to Gms Manager</string>

@@ -95,6 +95,9 @@ class MicroGManagerActivity : LoadingActivity() {
             title(R.string.microg_enable)
             message(R.string.microg_enable_hint)
             positiveButton(R.string.done) {
+                downloadAndInstallMicroG(userID, checkbox)
+            }
+            neutralButton(R.string.microg_pick_apks) {
                 pendingUserID = userID
                 pendingSwitch = checkbox
                 pickApks.launch(arrayOf("application/vnd.android.package-archive", "*/*"))
@@ -142,6 +145,56 @@ class MicroGManagerActivity : LoadingActivity() {
                 }
             }
             negativeButton(R.string.cancel)
+        }
+    }
+
+    /**
+     * Full switch behaviour, like GMS Manager: flipping it on downloads
+     * the current official microG components from microg.org's F-Droid
+     * repo and installs them as guests in this profile. No APK picking
+     * needed; the picker stays as an offline fallback.
+     */
+    private fun downloadAndInstallMicroG(userID: Int, checkbox: Switch) {
+        showLoading()
+        thread {
+            var ok = 0
+            var fail = 0
+            try {
+                val indexUrl = "https://microg.org/fdroid/repo/index-v1.json"
+                val index = org.json.JSONObject(
+                    java.net.URL(indexUrl).openStream().bufferedReader().readText()
+                ).getJSONObject("packages")
+                val wanted = listOf(
+                    "com.google.android.gms",
+                    "com.android.vending",
+                    "com.google.android.gsf"
+                )
+                for (pkg in wanted) {
+                    try {
+                        val apkName = index.getJSONArray(pkg)
+                            .getJSONObject(0).getString("apkName")
+                        val file = java.io.File(cacheDir, apkName)
+                        java.net.URL("https://microg.org/fdroid/repo/$apkName")
+                            .openStream().use { input ->
+                                file.outputStream().use { input.copyTo(it) }
+                            }
+                        val result = BlackBoxCore.get()
+                            .installPackageAsUser(file, userID)
+                        if (result.success) ok++ else fail++
+                        file.delete()
+                    } catch (t: Throwable) {
+                        fail++
+                    }
+                }
+            } catch (t: Throwable) {
+                fail++
+            }
+            runOnUiThread {
+                hideLoading()
+                refresh()
+                if (ok == 0) checkbox.isChecked = false
+                toast(getString(R.string.microg_install_result, ok, fail))
+            }
         }
     }
 
