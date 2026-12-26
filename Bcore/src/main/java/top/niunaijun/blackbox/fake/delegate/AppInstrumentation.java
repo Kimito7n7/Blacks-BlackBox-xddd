@@ -139,12 +139,35 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
             // guest's own resources, so force those first (microG
             // settings crashed with the stub theme otherwise).
             if (isAppCompatActivity(activity)) {
+                // createPackageContext cannot be used here: for
+                // packages that also exist on the phone (microG's
+                // com.google.android.gms) it returns the HOST app's
+                // resources, so the guest theme id resolves against
+                // real GMS and AppCompat finds no theme attributes.
+                // Load resources straight from the guest APK instead.
                 try {
-                    Context packageContext = activity.createPackageContext(
-                            activity.getPackageName(),
-                            Context.CONTEXT_INCLUDE_CODE | Context.CONTEXT_IGNORE_SECURITY);
-                    forceResourcesOnContextChain(activity, packageContext.getResources());
-                } catch (Throwable ignored) {
+                    String sourceDir = info.applicationInfo != null
+                            ? info.applicationInfo.sourceDir : null;
+                    if (sourceDir != null) {
+                        android.content.res.AssetManager assets =
+                                android.content.res.AssetManager.class
+                                        .getDeclaredConstructor().newInstance();
+                        java.lang.reflect.Method addAssetPath =
+                                android.content.res.AssetManager.class
+                                        .getMethod("addAssetPath", String.class);
+                        addAssetPath.invoke(assets, sourceDir);
+                        if (info.applicationInfo.splitSourceDirs != null) {
+                            for (String split : info.applicationInfo.splitSourceDirs) {
+                                addAssetPath.invoke(assets, split);
+                            }
+                        }
+                        Resources guestRes = new Resources(assets,
+                                activity.getResources().getDisplayMetrics(),
+                                activity.getResources().getConfiguration());
+                        forceResourcesOnContextChain(activity, guestRes);
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "guest resources failed", t);
                 }
             }
             // Drop any theme object created from the stub/host
