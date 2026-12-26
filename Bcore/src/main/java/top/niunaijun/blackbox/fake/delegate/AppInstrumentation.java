@@ -125,8 +125,20 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
         forceActivityContextPackage(activity);
         ensureActivityResourceContext(activity);
         ActivityCompat.fix(activity);
-        if (info.theme != 0) {
-            activity.getTheme().applyStyle(info.theme, true);
+        int themeId = info.theme;
+        if (themeId == 0 && info.applicationInfo != null) {
+            // Activities that inherit the application theme (e.g.
+            // microG settings) arrive with theme 0; without this the
+            // stub theme stays and AppCompat activities crash with
+            // "You need to use a Theme.AppCompat theme".
+            themeId = info.applicationInfo.theme;
+        }
+        if (themeId != 0) {
+            try {
+                activity.setTheme(themeId);
+            } catch (Throwable ignored) {
+                activity.getTheme().applyStyle(themeId, true);
+            }
         }
         ActivityManagerCompat.setActivityOrientation(activity, info.screenOrientation);
     }
