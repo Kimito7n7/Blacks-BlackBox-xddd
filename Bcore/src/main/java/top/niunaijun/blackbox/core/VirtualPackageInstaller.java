@@ -99,7 +99,7 @@ public final class VirtualPackageInstaller {
                     out.getParentFile().mkdirs();
                     return ParcelFileDescriptor.open(out,
                             ParcelFileDescriptor.MODE_CREATE
-                                    | ParcelFileDescriptor.MODE_WRITE_ONLY
+                                    | ParcelFileDescriptor.MODE_READ_WRITE
                                     | ParcelFileDescriptor.MODE_TRUNCATE);
                 }
                 case "commit": {
