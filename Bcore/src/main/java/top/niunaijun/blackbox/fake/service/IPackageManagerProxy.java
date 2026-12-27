@@ -156,6 +156,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         addMethodHook(new SimpleAudioPermissionHook());
         addMethodHook(new CheckSelfPermission());
         addMethodHook(new CheckUidPermission());
+        addMethodHook(new GetPackageInstaller());
         addMethodHook(new ShouldShowRequestPermissionRationale());
         addMethodHook(new RequestPermissions());
         addMethodHook(new DisableIconLoading());
@@ -879,6 +880,15 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
             return method.invoke(who, args);
+        }
+    }
+
+
+    @ProxyMethod("getPackageInstaller")
+    public static class GetPackageInstaller extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            return top.niunaijun.blackbox.core.VirtualPackageInstaller.create();
         }
     }
 
