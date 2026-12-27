@@ -172,6 +172,16 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                                                                 .MODE_READ_ONLY)));
                             }
                         }
+                        // Prefer the guest application's own resources
+                        // (recreated from the guest APK at bind time).
+                        try {
+                            Resources appRes = activity.getApplication()
+                                    .getResources();
+                            if (appRes != null) {
+                                forceResourcesOnContextChain(activity, appRes);
+                            }
+                        } catch (Throwable ignored) {
+                        }
                         Resources layered = new Resources(
                                 activity.getResources().getAssets(),
                                 activity.getResources().getDisplayMetrics(),
