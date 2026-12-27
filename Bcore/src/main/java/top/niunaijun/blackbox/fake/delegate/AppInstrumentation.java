@@ -183,6 +183,22 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                 activity.getTheme().applyStyle(themeId, true);
             } catch (Throwable ignored) {
             }
+            if (isAppCompatActivity(activity)) {
+                // Theme.App resolves from the guest APK yet AppCompat
+                // still reports no AppCompat theme (microG). Layer the
+                // guest's own Theme.AppCompat on top so its attributes
+                // (windowActionBar etc.) are present.
+                try {
+                    int appCompatId = activity.getResources().getIdentifier(
+                            "Theme.AppCompat", "style", activity.getPackageName());
+                    if (appCompatId != 0) {
+                        activity.getTheme().applyStyle(appCompatId, false);
+                    }
+                    Log.d(TAG, "appcompat layered id=" + appCompatId);
+                } catch (Throwable t) {
+                    Log.w(TAG, "appcompat layer failed", t);
+                }
+            }
             String themeName;
             try {
                 themeName = activity.getResources().getResourceName(themeId);
