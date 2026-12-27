@@ -436,6 +436,14 @@ public class PackageManagerCompat {
         if (ai == null) {
             return;
         }
+        // microG components share package names with real Google apps
+        // (com.google.android.gms etc.) but are single APKs with no
+        // splits. Hydrating the host GMS splits into the microG guest
+        // mixes two different apps' code/resources and breaks it
+        // (settings crashed on AppCompat theme resolution).
+        if (top.niunaijun.blackbox.core.GmsCore.isMicroGPackage(ai.packageName)) {
+            return;
+        }
         if (ai.splitSourceDirs != null && ai.splitSourceDirs.length > 0) {
             return;
         }
