@@ -1,19 +1,18 @@
 package top.niunaijun.blackbox.core;
 
-import android.content.Context;
-import android.content.SharedPreferences;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.util.Properties;
 
-import top.niunaijun.blackbox.BlackBoxCore;
+import top.niunaijun.blackbox.core.env.BEnvironment;
 
 /**
- * Per-app fake permission grants: guests are told a permission is
- * granted without the host app holding it for real. Location is
- * fake-granted by default (answers come from Fake Location);
- * everything else is opt-in per app from the app actions menu.
+ * Per-app fake permission grants, stored in the container system dir
+ * so host UI and guest processes read the same file. Location is
+ * fake-granted by default; the rest is opt-in per app.
  */
 public final class FakePermissions {
-    private static final String PREFS = "fake_permissions";
-
     public static final String[] PERMISSIONS = {
             "android.permission.ACCESS_FINE_LOCATION",
             "android.permission.ACCESS_COARSE_LOCATION",
@@ -37,10 +36,19 @@ public final class FakePermissions {
 
     private FakePermissions() {}
 
-    private static SharedPreferences prefs() {
-        Context ctx = BlackBoxCore.getContext();
-        return ctx == null ? null
-                : ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    private static File confFile() {
+        return new File(BEnvironment.getSystemDir(), "fake-permissions.conf");
+    }
+
+    private static Properties load() {
+        Properties p = new Properties();
+        File f = confFile();
+        if (f.exists()) {
+            try (FileInputStream in = new FileInputStream(f)) {
+                p.load(in);
+            } catch (Throwable ignored) { }
+        }
+        return p;
     }
 
     private static boolean isLocation(String permission) {
@@ -50,17 +58,22 @@ public final class FakePermissions {
 
     public static boolean isFakeGranted(String packageName, String permission) {
         if (packageName == null || permission == null) return false;
-        SharedPreferences p = prefs();
-        if (p == null) return isLocation(permission);
-        String key = packageName + "|" + permission;
-        if (p.contains(key)) return p.getBoolean(key, false);
+        String v = load().getProperty(packageName + "|" + permission);
+        if (v != null) return Boolean.parseBoolean(v);
         return isLocation(permission);
     }
 
-    public static void setFakeGranted(String packageName, String permission,
-                                      boolean granted) {
-        SharedPreferences p = prefs();
-        if (p == null) return;
-        p.edit().putBoolean(packageName + "|" + permission, granted).apply();
+    public static synchronized void setFakeGranted(String packageName,
+                                                   String permission,
+                                                   boolean granted) {
+        Properties p = load();
+        p.setProperty(packageName + "|" + permission, String.valueOf(granted));
+        try {
+            File f = confFile();
+            if (f.getParentFile() != null) f.getParentFile().mkdirs();
+            try (FileOutputStream out = new FileOutputStream(f)) {
+                p.store(out, "fake permissions");
+            }
+        } catch (Throwable ignored) { }
     }
 }
