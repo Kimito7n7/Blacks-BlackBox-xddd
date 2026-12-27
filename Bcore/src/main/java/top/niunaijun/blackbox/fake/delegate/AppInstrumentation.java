@@ -224,6 +224,18 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
             } catch (Throwable t) {
                 themeName = "unresolved:" + t;
             }
+            try {
+                int wab = activity.getResources().getIdentifier(
+                        "windowActionBar", "attr", activity.getPackageName());
+                android.content.res.TypedArray ta = activity.obtainStyledAttributes(
+                        new int[]{wab});
+                Log.d(TAG, "probe windowActionBar attr=" + wab
+                        + " has=" + ta.hasValue(0)
+                        + " val=" + ta.getBoolean(0, false));
+                ta.recycle();
+            } catch (Throwable t) {
+                Log.w(TAG, "probe failed", t);
+            }
             Log.d(TAG, "theme applied pkg=" + activity.getPackageName()
                     + " themeId=" + themeId + " name=" + themeName
                     + " sourceDir=" + (info.applicationInfo != null
