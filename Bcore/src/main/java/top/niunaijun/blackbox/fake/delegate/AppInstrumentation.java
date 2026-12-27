@@ -172,6 +172,12 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                                                                 .MODE_READ_ONLY)));
                             }
                         }
+                        Resources layered = new Resources(
+                                activity.getResources().getAssets(),
+                                activity.getResources().getDisplayMetrics(),
+                                activity.getResources().getConfiguration());
+                        layered.addLoaders(loader);
+                        forceResourcesOnContextChain(activity, layered);
                         activity.getResources().addLoaders(loader);
                         Context ctx = activity.getBaseContext();
                         while (ctx instanceof android.content.ContextWrapper) {
