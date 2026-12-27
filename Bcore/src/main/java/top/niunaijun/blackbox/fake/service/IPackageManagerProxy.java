@@ -770,6 +770,11 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 uid = (int) args[0];
             }
             String[] packagesForUid = BlackBoxCore.getBPackageManager().getPackagesForUid(uid);
+            if (packagesForUid == null || packagesForUid.length == 0
+                    || BlackBoxCore.getHostPkg().equals(packagesForUid[0])) {
+                String guest = BActivityThread.getAppPackageName();
+                if (guest != null) packagesForUid = new String[]{guest};
+            }
             Slog.d(TAG, args[0] + " , " + BActivityThread.getAppProcessName() + " GetPackagesForUid: " + Arrays.toString(packagesForUid));
             return packagesForUid;
         }
