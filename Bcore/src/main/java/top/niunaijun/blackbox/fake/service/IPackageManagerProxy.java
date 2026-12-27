@@ -831,6 +831,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
+            if (isLocationPermission(permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "SimpleAudioPermissionHook: Granting audio permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
@@ -866,6 +870,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
+            if (isLocationPermission(permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "CheckSelfPermission: Granting audio permission: " + permission + " to " + packageName);
                 return PackageManager.PERMISSION_GRANTED;
@@ -896,6 +904,10 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String packageName = (String) args[1];
             
             
+            if (isLocationPermission(permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+
             if (isAudioPermission(permission)) {
                 Slog.d(TAG, "ShouldShowRequestPermissionRationale: Not showing rationale for audio permission: " + permission);
                 return false;
@@ -946,6 +958,18 @@ public class IPackageManagerProxy extends BinderInvocationStub {
     }
 
     
+    private static boolean isLocationPermission(String permission) {
+        if (permission == null) return false;
+        // Guests are told location permission is granted so they do
+        // not demand the host app hold real location access; actual
+        // location answers come from Fake Location / BLocationManager,
+        // never from the phone GPS unless the user enables it.
+        return permission.equals(android.Manifest.permission.ACCESS_FINE_LOCATION)
+                || permission.equals(android.Manifest.permission.ACCESS_COARSE_LOCATION)
+                || permission.equals(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+                || permission.equals("android.permission.ACCESS_LOCATION_EXTRA_COMMANDS");
+    }
+
     private static boolean isStorageOrMediaPermission(String permission) {
         if (permission == null) return false;
         
