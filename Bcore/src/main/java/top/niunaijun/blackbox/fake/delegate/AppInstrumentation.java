@@ -183,8 +183,16 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                 activity.getTheme().applyStyle(themeId, true);
             } catch (Throwable ignored) {
             }
+            String themeName;
+            try {
+                themeName = activity.getResources().getResourceName(themeId);
+            } catch (Throwable t) {
+                themeName = "unresolved:" + t;
+            }
             Log.d(TAG, "theme applied pkg=" + activity.getPackageName()
-                    + " themeId=" + themeId);
+                    + " themeId=" + themeId + " name=" + themeName
+                    + " sourceDir=" + (info.applicationInfo != null
+                            ? info.applicationInfo.sourceDir : null));
         }
         ActivityManagerCompat.setActivityOrientation(activity, info.screenOrientation);
     }
