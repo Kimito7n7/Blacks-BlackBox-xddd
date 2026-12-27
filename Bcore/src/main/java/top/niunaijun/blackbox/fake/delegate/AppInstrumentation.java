@@ -148,23 +148,33 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                 try {
                     String sourceDir = info.applicationInfo != null
                             ? info.applicationInfo.sourceDir : null;
-                    if (sourceDir != null) {
-                        android.content.res.AssetManager assets =
-                                android.content.res.AssetManager.class
-                                        .getDeclaredConstructor().newInstance();
-                        java.lang.reflect.Method addAssetPath =
-                                android.content.res.AssetManager.class
-                                        .getMethod("addAssetPath", String.class);
-                        addAssetPath.invoke(assets, sourceDir);
+                    if (sourceDir != null
+                            && android.os.Build.VERSION.SDK_INT >= 30) {
+                        // A hand-built AssetManager resolves names but
+                        // not style values; ResourcesLoader properly
+                        // layers the guest APK over current resources.
+                        android.content.res.loader.ResourcesLoader loader =
+                                new android.content.res.loader.ResourcesLoader();
+                        loader.addProvider(android.content.res.loader
+                                .ResourcesProvider.loadFromApk(sourceDir));
                         if (info.applicationInfo.splitSourceDirs != null) {
                             for (String split : info.applicationInfo.splitSourceDirs) {
-                                addAssetPath.invoke(assets, split);
+                                loader.addProvider(android.content.res.loader
+                                        .ResourcesProvider.loadFromApk(split));
                             }
                         }
-                        Resources guestRes = new Resources(assets,
-                                activity.getResources().getDisplayMetrics(),
-                                activity.getResources().getConfiguration());
-                        forceResourcesOnContextChain(activity, guestRes);
+                        activity.getResources().addLoaders(loader);
+                        Context ctx = activity.getBaseContext();
+                        while (ctx instanceof android.content.ContextWrapper) {
+                            try {
+                                ctx.getResources().addLoaders(loader);
+                            } catch (Throwable ignored) {
+                            }
+                            Context next = ((android.content.ContextWrapper) ctx)
+                                    .getBaseContext();
+                            if (next == ctx) break;
+                            ctx = next;
+                        }
                     }
                 } catch (Throwable t) {
                     Log.w(TAG, "guest resources failed", t);
