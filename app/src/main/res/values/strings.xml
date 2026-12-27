@@ -328,4 +328,5 @@
     <string name="tor_testing">Testing Tor… (bootstrap can take a minute)</string>
     <string name="tor_test_ok">Tor works. Exit IP seen by servers: %1$s</string>
     <string name="tor_test_failed">Tor test failed: %1$s</string>
+    <string name="app_fake_permissions">Permisos falsos</string>
 </resources>

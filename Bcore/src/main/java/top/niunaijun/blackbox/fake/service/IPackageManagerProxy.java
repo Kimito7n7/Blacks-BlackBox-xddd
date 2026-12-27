@@ -831,7 +831,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
-            if (isLocationPermission(permission)) {
+            if (top.niunaijun.blackbox.core.FakePermissions
+                    .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
@@ -870,7 +871,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
-            if (isLocationPermission(permission)) {
+            if (top.niunaijun.blackbox.core.FakePermissions
+                    .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
@@ -904,7 +906,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String packageName = (String) args[1];
             
             
-            if (isLocationPermission(permission)) {
+            if (top.niunaijun.blackbox.core.FakePermissions
+                    .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
             }
 

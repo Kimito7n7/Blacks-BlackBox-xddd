@@ -3,6 +3,8 @@
 
     <item android:id="@+id/app_freeform" android:title="@string/app_freeform"/>
 
+    <item android:id="@+id/app_fake_permissions" android:title="@string/app_fake_permissions"/>
+
     <item android:id="@+id/app_clear" android:title="@string/app_clear"/>
 
     <item android:id="@+id/app_stop" android:title="@string/app_stop"/>

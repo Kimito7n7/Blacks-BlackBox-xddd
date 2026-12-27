@@ -496,6 +496,7 @@ class AppsFragment : Fragment() {
                         BlackBoxCore.get().launchApkFreeform(data.packageName, userID)
                     }.start()
                 }
+                R.id.app_fake_permissions -> showFakePermissions(data)
                 R.id.app_clear -> clearApk(data)
                 R.id.app_stop -> stopApk(data)
                 R.id.app_shortcut -> ShortcutUtil.createShortcut(requireContext(), userID, data)
@@ -516,6 +517,24 @@ class AppsFragment : Fragment() {
         } catch (e: Exception) {
             Log.e(TAG, "Error in app action: ${e.message}")
         }
+    }
+
+
+    private fun showFakePermissions(data: AppInfo) {
+        val perms = top.niunaijun.blackbox.core.FakePermissions.PERMISSIONS
+        val labels = perms.map { it.substringAfterLast('.') }.toTypedArray()
+        val checked = BooleanArray(perms.size) { i ->
+            top.niunaijun.blackbox.core.FakePermissions
+                .isFakeGranted(data.packageName, perms[i])
+        }
+        AlertDialog.Builder(requireContext())
+            .setTitle("Permisos falsos: " + data.name)
+            .setMultiChoiceItems(labels, checked) { _, which, isChecked ->
+                top.niunaijun.blackbox.core.FakePermissions
+                    .setFakeGranted(data.packageName, perms[which], isChecked)
+            }
+            .setPositiveButton(R.string.done, null)
+            .show()
     }
 
     private fun toggleSamsungHealthLoginFallback(info: AppInfo) {
