@@ -941,6 +941,12 @@ public class IActivityManagerProxy extends ClassInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             MethodParameterUtils.replaceLastUid(args);
             String permission = (String) args[0];
+            String guestPkg = BlackBoxCore.getContext() != null
+                    ? BlackBoxCore.getContext().getPackageName() : null;
+            if (top.niunaijun.blackbox.core.FakePermissions
+                    .isFakeGranted(guestPkg, permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
             if (permission.equals(Manifest.permission.ACCOUNT_MANAGER)
                     || permission.equals(Manifest.permission.SEND_SMS)) {
                 return PackageManager.PERMISSION_GRANTED;
