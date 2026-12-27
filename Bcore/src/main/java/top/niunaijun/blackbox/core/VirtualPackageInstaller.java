@@ -70,7 +70,8 @@ public final class VirtualPackageInstaller {
                     return sessionProxy((Integer) args[0]);
                 case "getMySessions":
                 case "getAllSessions":
-                    return new ArrayList<>();
+                    return top.niunaijun.blackbox.utils.compat
+                            .ParceledListSliceCompat.create(new ArrayList<>());
                 case "abandonSession":
                     SESSIONS.remove((Integer) args[0]);
                     return null;
