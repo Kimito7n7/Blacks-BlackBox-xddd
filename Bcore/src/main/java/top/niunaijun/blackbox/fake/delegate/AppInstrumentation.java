@@ -157,11 +157,19 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                         android.content.res.loader.ResourcesLoader loader =
                                 new android.content.res.loader.ResourcesLoader();
                         loader.addProvider(android.content.res.loader
-                                .ResourcesProvider.loadFromApk(sourceDir));
+                                .ResourcesProvider.loadFromApk(
+                                        android.os.ParcelFileDescriptor.open(
+                                                new java.io.File(sourceDir),
+                                                android.os.ParcelFileDescriptor
+                                                        .MODE_READ_ONLY)));
                         if (info.applicationInfo.splitSourceDirs != null) {
                             for (String split : info.applicationInfo.splitSourceDirs) {
                                 loader.addProvider(android.content.res.loader
-                                        .ResourcesProvider.loadFromApk(split));
+                                        .ResourcesProvider.loadFromApk(
+                                                android.os.ParcelFileDescriptor.open(
+                                                        new java.io.File(split),
+                                                        android.os.ParcelFileDescriptor
+                                                                .MODE_READ_ONLY)));
                             }
                         }
                         activity.getResources().addLoaders(loader);
