@@ -193,6 +193,25 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
                             "Theme.AppCompat", "style", activity.getPackageName());
                     if (appCompatId != 0) {
                         activity.getTheme().applyStyle(appCompatId, false);
+                        // AppCompat may read the theme from the base /
+                        // application context instead of the activity;
+                        // set it through the whole chain.
+                        Context ctx = activity.getBaseContext();
+                        while (ctx instanceof android.content.ContextWrapper) {
+                            try {
+                                ctx.setTheme(appCompatId);
+                                ctx.getTheme().applyStyle(themeId, false);
+                            } catch (Throwable ignored) {
+                            }
+                            Context next = ((android.content.ContextWrapper) ctx)
+                                    .getBaseContext();
+                            if (next == ctx) break;
+                            ctx = next;
+                        }
+                        try {
+                            activity.getApplication().setTheme(appCompatId);
+                        } catch (Throwable ignored) {
+                        }
                     }
                     Log.d(TAG, "appcompat layered id=" + appCompatId);
                 } catch (Throwable t) {
