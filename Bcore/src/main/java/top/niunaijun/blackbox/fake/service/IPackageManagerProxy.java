@@ -155,6 +155,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         addMethodHook(new ValueMethodProxy("removeOnPermissionsChangeListener", 0));
         addMethodHook(new SimpleAudioPermissionHook());
         addMethodHook(new CheckSelfPermission());
+        addMethodHook(new CheckUidPermission());
         addMethodHook(new ShouldShowRequestPermissionRationale());
         addMethodHook(new RequestPermissions());
         addMethodHook(new DisableIconLoading());
@@ -831,6 +832,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
+            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
@@ -858,6 +860,23 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         }
     }
 
+
+    @ProxyMethod("checkUidPermission")
+    public static class CheckUidPermission extends MethodHook {
+        @Override
+        protected Object hook(Object who, Method method, Object[] args) throws Throwable {
+            String permission = (String) args[0];
+            String pkg = BlackBoxCore.getContext() != null
+                    ? BlackBoxCore.getContext().getPackageName() : null;
+            Slog.d(TAG, "checkUidPermission perm=" + permission + " pkg=" + pkg);
+            if (top.niunaijun.blackbox.core.FakePermissions
+                    .isFakeGranted(pkg, permission)) {
+                return PackageManager.PERMISSION_GRANTED;
+            }
+            return method.invoke(who, args);
+        }
+    }
+
     @ProxyMethod("checkSelfPermission")
     public static class CheckSelfPermission extends MethodHook {
         @Override
@@ -871,6 +890,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return PackageManager.PERMISSION_GRANTED;
             }
 
+            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
@@ -906,6 +926,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String packageName = (String) args[1];
             
             
+            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
