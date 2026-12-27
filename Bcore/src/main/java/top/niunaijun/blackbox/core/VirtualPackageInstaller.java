@@ -69,9 +69,17 @@ public final class VirtualPackageInstaller {
                 case "openSession":
                     return sessionProxy((Integer) args[0]);
                 case "getMySessions":
-                case "getAllSessions":
+                case "getAllSessions": {
+                    ArrayList<Object> infos = new ArrayList<>();
+                    for (Integer id : SESSIONS.keySet()) {
+                        Object info = sessionInfo(id);
+                        if (info != null) infos.add(info);
+                    }
                     return top.niunaijun.blackbox.utils.compat
-                            .ParceledListSliceCompat.create(new ArrayList<>());
+                            .ParceledListSliceCompat.create(infos);
+                }
+                case "getSessionInfo":
+                    return sessionInfo((Integer) args[0]);
                 case "abandonSession":
                     SESSIONS.remove((Integer) args[0]);
                     return null;
@@ -107,6 +115,13 @@ public final class VirtualPackageInstaller {
                     new Thread(() -> commitInstall(dir, sender)).start();
                     return null;
                 }
+                case "openRead": {
+                    File in = new File(dir, (String) args[0]);
+                    return ParcelFileDescriptor.open(in,
+                            ParcelFileDescriptor.MODE_READ_ONLY);
+                }
+                case "fsync":
+                    return null;
                 case "abandon":
                 case "close":
                     return null;
@@ -115,6 +130,24 @@ public final class VirtualPackageInstaller {
                 default:
                     return defaultValue(method.getReturnType());
             }
+        }
+    }
+
+    private static Object sessionInfo(int sessionId) {
+        try {
+            Class<?> cls = Class.forName(
+                    "android.content.pm.PackageInstaller$SessionInfo");
+            java.lang.reflect.Constructor<?> c =
+                    cls.getDeclaredConstructor();
+            c.setAccessible(true);
+            Object info = c.newInstance();
+            java.lang.reflect.Field f = cls.getDeclaredField("sessionId");
+            f.setAccessible(true);
+            f.setInt(info, sessionId);
+            return info;
+        } catch (Throwable e) {
+            Slog.w(TAG, "sessionInfo failed", e);
+            return null;
         }
     }
 

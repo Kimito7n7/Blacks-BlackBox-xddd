@@ -28,6 +28,15 @@ public class IUriGrantsManagerProxy extends BinderInvocationStub {
     @Override
     protected void inject(Object baseInvocation, Object proxyInvocation) {
         replaceSystemService(SERVICE_NAME);
+        try {
+            Class<?> at = Class.forName("android.app.ActivityThread");
+            java.lang.reflect.Field f =
+                    at.getDeclaredField("sUriGrantsManagerService");
+            f.setAccessible(true);
+            f.set(null, proxyInvocation);
+        } catch (Throwable e) {
+            Slog.w(TAG, "sUriGrantsManagerService replace failed", e);
+        }
     }
 
     @Override
