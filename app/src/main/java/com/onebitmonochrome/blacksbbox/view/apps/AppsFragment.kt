@@ -521,7 +521,16 @@ class AppsFragment : Fragment() {
 
 
     private fun showFakePermissions(data: AppInfo) {
-        val perms = top.niunaijun.blackbox.core.FakePermissions.PERMISSIONS
+        // Every permission this app actually requests, plus the
+        // common list, so any permission can be fake-granted.
+        val requested = try {
+            top.niunaijun.blackbox.BlackBoxCore.getBPackageManager()
+                .getPackageInfo(data.packageName, 4096, userID)
+                ?.requestedPermissions?.toList() ?: emptyList()
+        } catch (e: Exception) { emptyList() }
+        val perms = (requested +
+            top.niunaijun.blackbox.core.FakePermissions.PERMISSIONS.toList())
+            .distinct().sorted().toTypedArray()
         val labels = perms.map { it.substringAfterLast('.') }.toTypedArray()
         val checked = BooleanArray(perms.size) { i ->
             top.niunaijun.blackbox.core.FakePermissions
