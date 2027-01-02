@@ -40,14 +40,21 @@ public final class FakePermissions {
         return new File(BEnvironment.getSystemDir(), "fake-permissions.conf");
     }
 
+    private static Properties cached;
+    private static long cachedMtime = -1;
+
     private static Properties load() {
-        Properties p = new Properties();
         File f = confFile();
+        long mtime = f.exists() ? f.lastModified() : 0;
+        if (cached != null && mtime == cachedMtime) return cached;
+        Properties p = new Properties();
         if (f.exists()) {
             try (FileInputStream in = new FileInputStream(f)) {
                 p.load(in);
             } catch (Throwable ignored) { }
         }
+        cached = p;
+        cachedMtime = mtime;
         return p;
     }
 
@@ -66,7 +73,8 @@ public final class FakePermissions {
     public static synchronized void setFakeGranted(String packageName,
                                                    String permission,
                                                    boolean granted) {
-        Properties p = load();
+        Properties p = new Properties();
+        p.putAll(load());
         p.setProperty(packageName + "|" + permission, String.valueOf(granted));
         try {
             File f = confFile();

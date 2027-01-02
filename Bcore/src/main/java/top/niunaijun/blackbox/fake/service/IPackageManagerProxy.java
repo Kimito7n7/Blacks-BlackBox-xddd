@@ -837,8 +837,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                     && VirtualShizuku.isEnabledForCurrentGuest()) {
                 return PackageManager.PERMISSION_GRANTED;
             }
-
-            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
@@ -874,7 +872,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
             String permission = (String) args[0];
             String pkg = BlackBoxCore.getContext() != null
                     ? BlackBoxCore.getContext().getPackageName() : null;
-            Slog.d(TAG, "checkUidPermission perm=" + permission + " pkg=" + pkg);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(pkg, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
@@ -904,8 +901,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                     && VirtualShizuku.isEnabledForCurrentGuest()) {
                 return PackageManager.PERMISSION_GRANTED;
             }
-
-            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
@@ -939,9 +934,6 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
             String packageName = (String) args[1];
-            
-            
-            Slog.d(TAG, "checkPermission perm=" + permission + " pkg=" + packageName);
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(packageName, permission)) {
                 return PackageManager.PERMISSION_GRANTED;

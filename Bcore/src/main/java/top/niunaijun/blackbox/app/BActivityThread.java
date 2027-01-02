@@ -416,25 +416,6 @@ public class BActivityThread extends IBActivityThread.Stub {
         
         BRLoadedApk.get(loadedApk)._set_mApplicationInfo(applicationInfo);
 
-        // createPackageContext resolves by package name; when the
-        // guest package also exists on the phone (microG's
-        // com.google.android.gms vs real GMS) the LoadedApk comes
-        // from the HOST app and its cached Resources belong to the
-        // host APK. Guest theme/style ids then resolve names but
-        // no values (microG settings: AppCompat theme check fails).
-        // Drop cached resources/assets so they are recreated from
-        // the guest ApplicationInfo just installed above.
-        try {
-            top.niunaijun.blackbox.utils.Reflector.with(loadedApk)
-                    .field("mResources").set(null);
-        } catch (Throwable ignored) {
-        }
-        try {
-            top.niunaijun.blackbox.utils.Reflector.with(loadedApk)
-                    .field("mAssets").set(null);
-        } catch (Throwable ignored) {
-        }
-
         try {
             top.niunaijun.blackbox.utils.Reflector.with(loadedApk).field("mClassLoader").set(null);
         } catch (Throwable t) {

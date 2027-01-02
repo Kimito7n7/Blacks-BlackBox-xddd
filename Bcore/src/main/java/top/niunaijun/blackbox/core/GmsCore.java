@@ -193,8 +193,9 @@ public class GmsCore {
     // com.google.android.gsf), so they install as ordinary guests.
     // What they need from the container is signature spoofing: apps
     // verify that GMS is signed by Google. IPackageManagerProxy
-    // answers signing queries for these packages with the real host
-    // GMS signature when a guest copy is installed.
+    // answers signing queries for these packages with Google's
+    // public certificate embedded below (never the host GMS
+    // signature: the phone may be degoogled).
 
     /** Google's Android signing certificate (public, same one
      *  FakeGApps/microG use), so signature spoofing also works on a

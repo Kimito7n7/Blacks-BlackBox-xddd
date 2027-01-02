@@ -115,7 +115,6 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
         HookManager.get().checkEnv(HCallbackProxy.class);
     }
 
-    @android.annotation.SuppressLint("NewApi")
     private void checkActivity(Activity activity) {
         Log.d(TAG, "callActivityOnCreate: " + activity.getClass().getName());
         HackAppUtils.enableQQLogOutput(activity.getPackageName(), activity.getClassLoader());
@@ -126,168 +125,10 @@ public final class AppInstrumentation extends BaseInstrumentationDelegate implem
         forceActivityContextPackage(activity);
         ensureActivityResourceContext(activity);
         ActivityCompat.fix(activity);
-        int themeId = info.theme;
-        if (themeId == 0 && info.applicationInfo != null) {
-            // Activities that inherit the application theme (e.g.
-            // microG settings) arrive with theme 0; without this the
-            // stub theme stays and AppCompat activities crash with
-            // "You need to use a Theme.AppCompat theme".
-            themeId = info.applicationInfo.theme;
-        }
-        if (themeId != 0) {
-            // AppCompat activities verify their theme attributes in
-            // onCreate; the guest theme id only resolves against the
-            // guest's own resources, so force those first (microG
-            // settings crashed with the stub theme otherwise).
-            if (isAppCompatActivity(activity)) {
-                // createPackageContext cannot be used here: for
-                // packages that also exist on the phone (microG's
-                // com.google.android.gms) it returns the HOST app's
-                // resources, so the guest theme id resolves against
-                // real GMS and AppCompat finds no theme attributes.
-                // Load resources straight from the guest APK instead.
-                try {
-                    String sourceDir = info.applicationInfo != null
-                            ? info.applicationInfo.sourceDir : null;
-                    if (sourceDir != null
-                            && android.os.Build.VERSION.SDK_INT >= 30) {
-                        // A hand-built AssetManager resolves names but
-                        // not style values; ResourcesLoader properly
-                        // layers the guest APK over current resources.
-                        android.content.res.loader.ResourcesLoader loader =
-                                new android.content.res.loader.ResourcesLoader();
-                        loader.addProvider(android.content.res.loader
-                                .ResourcesProvider.loadFromApk(
-                                        android.os.ParcelFileDescriptor.open(
-                                                new java.io.File(sourceDir),
-                                                android.os.ParcelFileDescriptor
-                                                        .MODE_READ_ONLY)));
-                        if (info.applicationInfo.splitSourceDirs != null) {
-                            for (String split : info.applicationInfo.splitSourceDirs) {
-                                loader.addProvider(android.content.res.loader
-                                        .ResourcesProvider.loadFromApk(
-                                                android.os.ParcelFileDescriptor.open(
-                                                        new java.io.File(split),
-                                                        android.os.ParcelFileDescriptor
-                                                                .MODE_READ_ONLY)));
-                            }
-                        }
-                        // Prefer the guest application's own resources
-                        // (recreated from the guest APK at bind time).
-                        try {
-                            Resources appRes = activity.getApplication()
-                                    .getResources();
-                            if (appRes != null) {
-                                forceResourcesOnContextChain(activity, appRes);
-                            }
-                        } catch (Throwable ignored) {
-                        }
-                        Resources layered = new Resources(
-                                activity.getResources().getAssets(),
-                                activity.getResources().getDisplayMetrics(),
-                                activity.getResources().getConfiguration());
-                        layered.addLoaders(loader);
-                        forceResourcesOnContextChain(activity, layered);
-                        activity.getResources().addLoaders(loader);
-                        Context ctx = activity.getBaseContext();
-                        while (ctx instanceof android.content.ContextWrapper) {
-                            try {
-                                ctx.getResources().addLoaders(loader);
-                            } catch (Throwable ignored) {
-                            }
-                            Context next = ((android.content.ContextWrapper) ctx)
-                                    .getBaseContext();
-                            if (next == ctx) break;
-                            ctx = next;
-                        }
-                    }
-                } catch (Throwable t) {
-                    Log.w(TAG, "guest resources failed", t);
-                }
-            }
-            // Drop any theme object created from the stub/host
-            // resources first; setTheme alone reuses it and AppCompat
-            // still sees the stub theme attributes.
-            setFieldIfPresent(activity, "mTheme", null);
-            setFieldIfPresent(activity, "mThemeResourceId", 0);
-            try {
-                activity.setTheme(themeId);
-            } catch (Throwable ignored) {
-            }
-            try {
-                activity.getTheme().applyStyle(themeId, true);
-            } catch (Throwable ignored) {
-            }
-            if (isAppCompatActivity(activity)) {
-                // Theme.App resolves from the guest APK yet AppCompat
-                // still reports no AppCompat theme (microG). Layer the
-                // guest's own Theme.AppCompat on top so its attributes
-                // (windowActionBar etc.) are present.
-                try {
-                    int appCompatId = activity.getResources().getIdentifier(
-                            "Theme.AppCompat", "style", activity.getPackageName());
-                    if (appCompatId != 0) {
-                        activity.getTheme().applyStyle(appCompatId, false);
-                        // AppCompat may read the theme from the base /
-                        // application context instead of the activity;
-                        // set it through the whole chain.
-                        Context ctx = activity.getBaseContext();
-                        while (ctx instanceof android.content.ContextWrapper) {
-                            try {
-                                ctx.setTheme(appCompatId);
-                                ctx.getTheme().applyStyle(themeId, false);
-                            } catch (Throwable ignored) {
-                            }
-                            Context next = ((android.content.ContextWrapper) ctx)
-                                    .getBaseContext();
-                            if (next == ctx) break;
-                            ctx = next;
-                        }
-                        try {
-                            activity.getApplication().setTheme(appCompatId);
-                        } catch (Throwable ignored) {
-                        }
-                    }
-                    Log.d(TAG, "appcompat layered id=" + appCompatId);
-                } catch (Throwable t) {
-                    Log.w(TAG, "appcompat layer failed", t);
-                }
-            }
-            String themeName;
-            try {
-                themeName = activity.getResources().getResourceName(themeId);
-            } catch (Throwable t) {
-                themeName = "unresolved:" + t;
-            }
-            try {
-                int wab = activity.getResources().getIdentifier(
-                        "windowActionBar", "attr", activity.getPackageName());
-                android.content.res.TypedArray ta = activity.obtainStyledAttributes(
-                        new int[]{wab});
-                Log.d(TAG, "probe windowActionBar attr=" + wab
-                        + " has=" + ta.hasValue(0)
-                        + " val=" + ta.getBoolean(0, false));
-                ta.recycle();
-            } catch (Throwable t) {
-                Log.w(TAG, "probe failed", t);
-            }
-            Log.d(TAG, "theme applied pkg=" + activity.getPackageName()
-                    + " themeId=" + themeId + " name=" + themeName
-                    + " sourceDir=" + (info.applicationInfo != null
-                            ? info.applicationInfo.sourceDir : null));
+        if (info.theme != 0) {
+            activity.getTheme().applyStyle(info.theme, true);
         }
         ActivityManagerCompat.setActivityOrientation(activity, info.screenOrientation);
-    }
-
-    private boolean isAppCompatActivity(Activity activity) {
-        Class<?> clazz = activity.getClass();
-        while (clazz != null) {
-            if ("androidx.appcompat.app.AppCompatActivity".equals(clazz.getName())) {
-                return true;
-            }
-            clazz = clazz.getSuperclass();
-        }
-        return false;
     }
 
     private void forceActivityContextPackage(Activity activity) {

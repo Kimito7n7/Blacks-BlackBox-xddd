@@ -58,11 +58,40 @@ public class ContentResolverProxy extends ClassInvocationStub {
             }
             
             
-            return method.invoke(who, args);
+            return queryGuarded(who, method, args);
         }
     }
 
-    
+    // microG billing reads its settings provider and crashes the
+    // caller (e.g. NEO Scavenger) when the cursor is null. Answer
+    // with an empty cursor instead.
+    static boolean isMicroGSettings(Object[] args) {
+        return args != null && args.length > 0 && args[0] instanceof Uri
+                && String.valueOf(((Uri) args[0]).getAuthority())
+                        .contains("microg.settings");
+    }
+
+    static Object guardMicroGSettings(Object[] args, Object result) {
+        if (result == null && isMicroGSettings(args)) {
+            return new android.database.MatrixCursor(
+                    new String[]{"value"});
+        }
+        return result;
+    }
+
+    static Object queryGuarded(Object who, Method method, Object[] args)
+            throws Throwable {
+        try {
+            return queryGuarded(who, method, args);
+        } catch (Throwable e) {
+            if (isMicroGSettings(args)) {
+                return new android.database.MatrixCursor(
+                        new String[]{"value"});
+            }
+            throw e;
+        }
+    }
+
     @ProxyMethod("query")
     public static class QueryWithProjection extends MethodHook {
         @Override
@@ -86,11 +115,10 @@ public class ContentResolverProxy extends ClassInvocationStub {
             }
             
             
-            return method.invoke(who, args);
+            return queryGuarded(who, method, args);
         }
     }
 
-    
     @ProxyMethod("insert")
     public static class Insert extends MethodHook {
         @Override
