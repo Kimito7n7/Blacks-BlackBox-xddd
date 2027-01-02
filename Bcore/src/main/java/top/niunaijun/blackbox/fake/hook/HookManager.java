@@ -40,6 +40,7 @@ import top.niunaijun.blackbox.fake.service.IJobServiceProxy;
 import top.niunaijun.blackbox.fake.service.ILauncherAppsProxy;
 import top.niunaijun.blackbox.fake.service.ICrossProfileAppsProxy;
 import top.niunaijun.blackbox.fake.service.IUriGrantsManagerProxy;
+import top.niunaijun.blackbox.fake.service.ISmsProxy;
 import top.niunaijun.blackbox.fake.service.ILocaleManagerProxy;
 import top.niunaijun.blackbox.fake.service.ILocationManagerProxy;
 import top.niunaijun.blackbox.fake.service.IMediaRouterServiceProxy;
@@ -162,6 +163,8 @@ public class HookManager {
             addInjector(new ILauncherAppsProxy());
             addInjector(new ILocaleManagerProxy());
             addInjector(new ICrossProfileAppsProxy());
+            addInjector(new IUriGrantsManagerProxy());
+            addInjector(new ISmsProxy());
             addInjector(new IJobServiceProxy());
             addInjector(new IAccessibilityManagerProxy());
             addInjector(new ITelephonyRegistryProxy());
