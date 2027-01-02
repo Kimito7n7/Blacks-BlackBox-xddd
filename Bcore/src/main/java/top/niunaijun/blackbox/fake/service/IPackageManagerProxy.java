@@ -374,6 +374,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                         // must keep working on a de-Googled phone.
                         attachGoogleSignature(guest);
                     }
+                    applyFakePermissionFlags(guest);
                     return guest;
                 }
             }
@@ -405,6 +406,7 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                         }
                     }
                 }
+                applyFakePermissionFlags(packageInfo);
                 return packageInfo;
             }
             if (AppSystemEnv.isOpenPackage(packageName)) {
@@ -412,6 +414,22 @@ public class IPackageManagerProxy extends BinderInvocationStub {
                 return method.invoke(who, args);
             }
             return null;
+        }
+
+        // Self-checks (microG) read requestedPermissionsFlags, not
+        // checkPermission: mark fake-granted permissions there too.
+        private void applyFakePermissionFlags(PackageInfo info) {
+            if (info == null || info.requestedPermissions == null
+                    || info.requestedPermissionsFlags == null) return;
+            for (int i = 0; i < info.requestedPermissions.length
+                    && i < info.requestedPermissionsFlags.length; i++) {
+                if (top.niunaijun.blackbox.core.FakePermissions
+                        .isFakeGranted(info.packageName,
+                                info.requestedPermissions[i])) {
+                    info.requestedPermissionsFlags[i] |=
+                            PackageInfo.REQUESTED_PERMISSION_GRANTED;
+                }
+            }
         }
 
         private boolean shouldAttachSigningInfo(int flags) {
