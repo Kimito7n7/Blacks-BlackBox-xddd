@@ -888,8 +888,8 @@ public class IPackageManagerProxy extends BinderInvocationStub {
         @Override
         protected Object hook(Object who, Method method, Object[] args) throws Throwable {
             String permission = (String) args[0];
-            String pkg = BlackBoxCore.getContext() != null
-                    ? BlackBoxCore.getContext().getPackageName() : null;
+            String pkg = top.niunaijun.blackbox.app.BActivityThread
+                    .getAppPackageName();
             if (top.niunaijun.blackbox.core.FakePermissions
                     .isFakeGranted(pkg, permission)) {
                 return PackageManager.PERMISSION_GRANTED;
